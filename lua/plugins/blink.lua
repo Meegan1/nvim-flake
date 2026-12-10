@@ -17,10 +17,6 @@ return {
 			require("lze").trigger_load("blink-cmp-git")
 			require("lze").trigger_load("blink-emoji.nvim")
 
-			if nix.cat("codecompanion") then
-				require("lze").trigger_load("codecompanion.nvim")
-			end
-
 			---@module 'blink.cmp'
 			---@type blink.cmp.Config
 			local config = {
@@ -48,7 +44,6 @@ return {
 							"git",
 							"emoji",
 							"buffer",
-							nix.cat("codecompanion") and "codecompanion" or nil,
 							"snippets",
 						}
 
