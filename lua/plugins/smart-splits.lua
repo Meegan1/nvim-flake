@@ -70,7 +70,9 @@ return {
 	},
 	after = function()
 		require("smart-splits").setup({
-			at_edge = "stop",
+			move = {
+				at_edge = "stop",
+			},
 		})
 	end,
 }
