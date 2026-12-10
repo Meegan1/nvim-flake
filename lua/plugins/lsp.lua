@@ -121,14 +121,7 @@ return {
 		end,
 		dep_of = "lua_ls",
 		after = function()
-			require("lazydev").setup({
-				library = {
-					{
-						path = nixCats.nixCatsPath and nixCats.nixCatsPath .. "/lua" or nil,
-						words = { "nixCats" },
-					},
-				},
-			})
+			require("lazydev").setup({})
 		end,
 	},
 	{
@@ -152,7 +145,7 @@ return {
 					},
 					signatureHelp = { enabled = true },
 					diagnostics = {
-						globals = { "nixCats", "vim" },
+						globals = { "vim" },
 						disable = { "missing-fields" },
 					},
 					workspace = {

@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	{
 		"nui.nvim",
@@ -31,8 +33,9 @@ return {
 			require("noice").setup({
 				cmdline = {
 					view = (function()
-						if type(nixCats("options.noice.cmdline.view")) == "string" then
-							return nixCats("options.noice.cmdline.view")
+						local configured = nix.setting("options", "noice", "cmdline", "view")
+						if type(configured) == "string" then
+							return configured
 						else
 							return "cmdline_popup"
 						end

@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	{
 		"vim-dadbod",
@@ -14,7 +16,7 @@ return {
 		dep_of = (function()
 			local deps = {}
 
-			if nixCats("blink") then
+			if nix.cat("blink") then
 				table.insert(deps, "blink.nvim")
 			end
 

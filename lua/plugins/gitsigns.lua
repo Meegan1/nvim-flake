@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	"gitsigns.nvim",
 	for_cat = "git",
@@ -79,7 +81,7 @@ return {
 					desc = "Previous hunk",
 				})
 
-				if nixCats("which-key") then
+				if nix.cat("which-key") then
 					require("lze").trigger_load("which-key.nvim")
 
 					local wk = require("which-key")

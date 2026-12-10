@@ -1,18 +1,20 @@
+local nix = require("utils.nix")
+
 local M = {}
 
--- lze handler for nix categories
+-- lze handler for nix wrapper-module categories
 M.for_cat = {
 	spec_field = "for_cat",
 	set_lazy = false,
 	modify = function(plugin)
 		if type(plugin.for_cat) == "table" and plugin.for_cat.cat ~= nil then
-			if vim.g[ [[nixCats-special-rtp-entry-nixCats]] ] ~= nil then
-				plugin.enabled = nixCats(plugin.for_cat.cat) or false
+			if nix.isNix then
+				plugin.enabled = nix.cat(plugin.for_cat.cat) or false
 			else
 				plugin.enabled = plugin.for_cat.default
 			end
 		else
-			plugin.enabled = nixCats(plugin.for_cat) or false
+			plugin.enabled = nix.cat(plugin.for_cat) or false
 		end
 		return plugin
 	end,
@@ -31,12 +33,7 @@ M.for_cat_value = {
 			return plugin
 		end
 
-		local cat_value = nixCats(plugin.for_cat)
-		if cat_value == plugin.for_cat_value then
-			plugin.enabled = true
-		else
-			plugin.enabled = false
-		end
+		plugin.enabled = (nix.cat(plugin.for_cat) == plugin.for_cat_value)
 
 		return plugin
 	end,

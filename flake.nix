@@ -1,9 +1,13 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixCats.url = "github:BirdeeHub/nixCats-nvim";
+    wrappers.url = "github:nix-community/nix-wrapper-modules";
+    wrappers.inputs.nixpkgs.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
+    # Needed otherwise it conflicts with luajit in other plugins
+    neovim-nightly-overlay.inputs.nixpkgs.follows = "nixpkgs";
 
     "plugins-dropbar.nvim" = {
       url = "github:Bekaboo/dropbar.nvim";
@@ -84,7 +88,35 @@
   };
 
   outputs =
-    inputs@{ flake-parts, ... }:
+    inputs@{
+      self,
+      nixpkgs,
+      wrappers,
+      flake-parts,
+      ...
+    }:
+    let
+      # Install-module wrapper: run the whole nvim stack on this flake's own
+      # pinned nixpkgs instead of the consumer's. The wrapper's lua env merges
+      # every plugin's lua deps with neovim's own interpreter, so mixing
+      # nixpkgs instances puts two luajits in one env and the build fails on
+      # bin/lua collisions.
+      nvimInstallModule =
+        { lib, pkgs, ... }:
+        {
+          imports = [ self.wrappers.nvim.install ];
+          # The install machinery defaults pkgs to the consumer's (plain value
+          # under mkIf, priority 100) — mkDefault would lose to it, so sit
+          # just below plain: beats the default, yields to an explicit
+          # consumer mkForce.
+          nvim.pkgs = lib.mkOverride 90 (
+            import nixpkgs {
+              inherit (pkgs) system;
+              config.allowUnfree = true;
+            }
+          );
+        };
+    in
     # https://flake.parts/module-arguments.html
     flake-parts.lib.mkFlake { inherit inputs; } (
       top@{
@@ -95,25 +127,64 @@
       }:
       {
         imports = [
-          # Optional: use external flake logic, e.g.
-          # inputs.foo.flakeModules.default
+          # Official flake-parts integration: registers `flake.wrappers.*`,
+          # builds `packages.<system>.<name>` for each wrapper, and provides
+          # `perSystem.wrappers.*` options.
+          wrappers.flakeModules.wrappers
         ];
-        flake =
-          let
-            myNixCats = import ./nix { inherit inputs; };
-          in
-          {
-
-          }
-          // myNixCats;
         systems = [
           # systems for which you want to build the `perSystem` attributes
           "x86_64-linux"
           "aarch64-linux"
           "x86_64-darwin"
           "aarch64-darwin"
-          # ...
         ];
+
+        flake.wrappers.nvim =
+          { pkgs, wlib, ... }:
+          {
+            imports = [
+              wlib.wrapperModules.neovim
+              (nixpkgs.lib.modules.importApply ./nix/module.nix inputs)
+            ];
+          };
+
+        # A second package (`unwrap-nvim`): same plugins and CLI deps, but the
+        # config is loaded from the live `~/.config/nvim` instead of the store
+        # copy, so the config can be iterated on without a rebuild.
+        flake.wrappers.nvim-unwrapped =
+          {
+            pkgs,
+            wlib,
+            lib,
+            ...
+          }:
+          {
+            imports = [
+              wlib.wrapperModules.neovim
+              (nixpkgs.lib.modules.importApply ./nix/module.nix inputs)
+            ];
+            impureConfig = true;
+            binName = "unwrap-nvim";
+            settings.aliases = lib.mkForce [ ];
+            settings.dont_link = true;
+          };
+
+        # Home Manager and NixOS install modules.
+        flake.nixosModules = {
+          default = self.nixosModules.nvim;
+          nvim = nvimInstallModule;
+        };
+        flake.homeModules = {
+          default = self.homeModules.nvim;
+          nvim = nvimInstallModule;
+        };
+
+        flake.overlays = {
+          default = self.overlays.nvim;
+          nvim = final: prev: { nvim = self.wrappers.nvim.wrap { pkgs = final; }; };
+        };
+
         perSystem =
           {
             config,
@@ -122,6 +193,20 @@
             ...
           }:
           {
+            # The pkgs used to evaluate the wrappers into packages.
+            wrappers.pkgs = import nixpkgs {
+              inherit system;
+              config.allowUnfree = true;
+            };
+
+            packages.default = config.packages.nvim;
+
+            devShells.default = pkgs.mkShell {
+              name = "nvim";
+              packages = [ config.packages.nvim ];
+              inputsFrom = [ ];
+              shellHook = "";
+            };
           };
       }
     );

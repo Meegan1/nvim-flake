@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	{
 		"hydra.nvim",
@@ -5,7 +7,7 @@ return {
 		after = function()
 			local Hydra = require("hydra")
 
-			if nixCats("window-management") then
+			if nix.cat("window-management") then
 				local smart_splits = require("smart-splits")
 
 				Hydra({

@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	"catppuccin-nvim",
 	for_cat = "colorscheme",
@@ -30,7 +32,7 @@ return {
 
 		vim.cmd.colorscheme("catppuccin")
 
-		if nixCats("noice") then
+		if nix.cat("noice") then
 			local C = require("catppuccin.palettes").get_palette()
 
 			vim.api.nvim_set_hl(0, "SnacksIndent", { fg = C.surface0 })

@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	"project.nvim",
 	for_cat = "project",
@@ -7,11 +9,11 @@ return {
 				".git",
 			},
 			fzf_lua = {
-				enabled = nixCats("fzf-lua"),
+				enabled = nix.cat("fzf-lua"),
 			},
 		})
 
-		if nixCats("fzf-lua") then
+		if nix.cat("fzf-lua") then
 			local fzf_lua = require("fzf-lua")
 
 			vim.keymap.set("n", "<leader>fp", function()
@@ -40,7 +42,7 @@ return {
 			end, {
 				desc = "fzf-lua: projects",
 			})
-		elseif nixCats("snacks") then
+		elseif nix.cat("snacks") then
 			local history = require("project.utils.history")
 			local Snacks = require("snacks")
 
