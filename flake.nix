@@ -95,6 +95,28 @@
       flake-parts,
       ...
     }:
+    let
+      # Install-module wrapper: run the whole nvim stack on this flake's own
+      # pinned nixpkgs instead of the consumer's. The wrapper's lua env merges
+      # every plugin's lua deps with neovim's own interpreter, so mixing
+      # nixpkgs instances puts two luajits in one env and the build fails on
+      # bin/lua collisions.
+      nvimInstallModule =
+        { lib, pkgs, ... }:
+        {
+          imports = [ self.wrappers.nvim.install ];
+          # The install machinery defaults pkgs to the consumer's (plain value
+          # under mkIf, priority 100) — mkDefault would lose to it, so sit
+          # just below plain: beats the default, yields to an explicit
+          # consumer mkForce.
+          nvim.pkgs = lib.mkOverride 90 (
+            import nixpkgs {
+              inherit (pkgs) system;
+              config.allowUnfree = true;
+            }
+          );
+        };
+    in
     # https://flake.parts/module-arguments.html
     flake-parts.lib.mkFlake { inherit inputs; } (
       top@{
@@ -151,11 +173,11 @@
         # Home Manager and NixOS install modules.
         flake.nixosModules = {
           default = self.nixosModules.nvim;
-          nvim = self.wrappers.nvim.install;
+          nvim = nvimInstallModule;
         };
         flake.homeModules = {
           default = self.homeModules.nvim;
-          nvim = self.wrappers.nvim.install;
+          nvim = nvimInstallModule;
         };
 
         flake.overlays = {
