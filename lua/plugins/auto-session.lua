@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	"auto-session",
 	for_cat = "auto-session",
@@ -8,7 +10,7 @@ return {
 		vim.opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions,globals"
 
 		local load_oil = function()
-			if nixCats("oil") ~= true then
+			if nix.cat("oil") ~= true then
 				return
 			end
 
@@ -64,7 +66,7 @@ return {
 			pre_save_cmds = {
 				close_all_floating_wins,
 				function()
-					if nixCats("overseer") ~= true then
+					if nix.cat("overseer") ~= true then
 						return
 					end
 
@@ -76,7 +78,7 @@ return {
 				load_oil,
 				-- Get rid of all previous tasks when restoring a session
 				function()
-					if nixCats("overseer") ~= true then
+					if nix.cat("overseer") ~= true then
 						return
 					end
 
@@ -97,7 +99,7 @@ return {
 			-- Save quickfix list and open it when restoring the session
 			save_extra_cmds = {
 				function()
-					if nixCats("overseer") ~= true then
+					if nix.cat("overseer") ~= true then
 						return nil
 					end
 

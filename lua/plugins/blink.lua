@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	{
 		"blink-cmp-git",
@@ -15,7 +17,7 @@ return {
 			require("lze").trigger_load("blink-cmp-git")
 			require("lze").trigger_load("blink-emoji.nvim")
 
-			if nixCats("codecompanion") then
+			if nix.cat("codecompanion") then
 				require("lze").trigger_load("codecompanion.nvim")
 			end
 
@@ -23,7 +25,7 @@ return {
 			---@type blink.cmp.Config
 			local config = {
 				snippets = {
-					preset = nixCats("luasnip") and "luasnip" or "default",
+					preset = nix.cat("luasnip") and "luasnip" or "default",
 				},
 
 				appearance = {
@@ -41,12 +43,12 @@ return {
 				sources = {
 					default = (function()
 						local s = {
-							nixCats("lsp") and "lsp" or nil,
+							nix.cat("lsp") and "lsp" or nil,
 							"path",
 							"git",
 							"emoji",
 							"buffer",
-							nixCats("codecompanion") and "codecompanion" or nil,
+							nix.cat("codecompanion") and "codecompanion" or nil,
 							"snippets",
 						}
 
@@ -64,7 +66,7 @@ return {
 					per_filetype = (function()
 						local per_filetyoe = {}
 
-						if nixCats("dadbod") then
+						if nix.cat("dadbod") then
 							per_filetyoe.sql = { "dadbod", "path", "buffer", "snippets" }
 						end
 
@@ -102,7 +104,7 @@ return {
 							},
 						}
 
-						if nixCats("dadbod") then
+						if nix.cat("dadbod") then
 							providers.dadbod = { name = "Dadbod", module = "vim_dadbod_completion.blink" }
 						end
 

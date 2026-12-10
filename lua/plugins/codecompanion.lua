@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	{
 		"codecompanion.nvim",
@@ -11,8 +13,8 @@ return {
 		},
 		keys = { "<leader>cc", "<leader>cC", "<leader>ci", "<leader>ca", "<leader>cm", "<leader>cb" },
 		after = function()
-			-- Choose the adapter/model based on whether the "copilot" nixCats category is enabled
-			local use_copilot = nixCats("copilot")
+			-- Choose the adapter/model based on whether the "copilot" category is enabled
+			local use_copilot = nix.cat("copilot")
 			local adapter_name = use_copilot and "copilot" or "openrouter"
 			local adapter_model = use_copilot and "claude-sonnet-5" or "z-ai/glm-5.3"
 			local adapter_flash_model = use_copilot and "gpt-5-mini" or "z-ai/glm-5.3-flash"
@@ -87,7 +89,7 @@ return {
 				extensions = (function()
 					local extensions = {}
 
-					if nixCats("codecompanion") then
+					if nix.cat("codecompanion") then
 						extensions.mcphub = {
 							callback = "mcphub.extensions.codecompanion",
 							opts = {
@@ -105,7 +107,7 @@ return {
 						}
 					end
 
-					if nixCats("vectorcode") then
+					if nix.cat("vectorcode") then
 						extensions.vectorcode = {
 							---@type VectorCode.CodeCompanion.ExtensionOpts
 							opts = {

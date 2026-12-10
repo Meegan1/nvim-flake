@@ -1,3 +1,5 @@
+local nix = require("utils.nix")
+
 return {
 	{
 		"copilot-lualine",
@@ -10,7 +12,7 @@ return {
 			vim.o.laststatus = 3
 			vim.opt.cmdheight = 0
 
-			if nixCats("copilot") then
+			if nix.cat("copilot") then
 				require("lze").trigger_load("copilot-lualine")
 			end
 
@@ -80,7 +82,7 @@ return {
 								return require("auto-session.lib").current_session_name(true)
 							end,
 							cond = function()
-								return nixCats("auto-session")
+								return nix.cat("auto-session")
 							end,
 						},
 					},
@@ -98,13 +100,13 @@ return {
 						{
 							CodeCompanionStatus,
 							cond = function()
-								nixCats("codecompanion")
+								return nix.cat("codecompanion")
 							end,
 						},
 						{
 							"copilot",
 							cond = function()
-								return nixCats("copilot")
+								return nix.cat("copilot")
 							end,
 						},
 						{
@@ -112,7 +114,7 @@ return {
 								require("minuet.lualine")
 							end,
 							cond = function()
-								return nixCats("minuet")
+								return nix.cat("minuet")
 							end,
 							display_name = "provider",
 						},
