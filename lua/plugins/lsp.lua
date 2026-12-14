@@ -164,7 +164,7 @@ return {
 		},
 	},
 	{
-		"tsgo",
+		"tsc",
 		for_cat = "lsp",
 		before = function(plugin)
 			lspConfig(plugin)
@@ -190,21 +190,14 @@ return {
 			}
 
 			return {
-				cmd = function(dispatchers, config)
-					-- Prefer the project-local Effect tsgo binary (from @effect/tsgo),
-					-- fall back to the nix-installed tsgo.
-					local root = vim.fs.root(
-						vim.api.nvim_get_current_buf(),
-						{ "bun.lock", "bun.lockb", "package-lock.json", "pnpm-lock.yaml" }
-					)
-					local tsc = root and root .. "/node_modules/.bin/tsc"
-					local cmd = (tsc and vim.uv.fs_stat(tsc)) and { tsc, "--lsp", "--stdio" }
-						or { "tsgo", "--lsp", "--stdio" }
-					return vim.lsp.rpc.start(cmd, dispatchers)
-				end,
+				-- lspconfig resolves the binary itself: it prefers node_modules/.bin/tsc
+				-- (TypeScript 7+), then node_modules/.bin/tsgo (e.g. @effect/tsgo), then
+				-- tsc/tsgo on $PATH, skipping any binary without `--lsp` support (TS < 7).
 				settings = {
-					typescript = { inlayHints = inlay_hints, format = format_settings },
-					javascript = { inlayHints = inlay_hints, format = format_settings },
+					["js/ts"] = {
+						inlayHints = inlay_hints,
+						format = format_settings,
+					},
 				},
 				on_attach = function(client, bufnr)
 					on_attach(client, bufnr)
