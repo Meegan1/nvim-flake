@@ -111,7 +111,7 @@
           # consumer mkForce.
           nvim.pkgs = lib.mkOverride 90 (
             import nixpkgs {
-              inherit (pkgs) system;
+              inherit (pkgs.stdenv.hostPlatform) system;
               config.allowUnfree = true;
             }
           );
